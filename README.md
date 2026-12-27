@@ -1,3 +1,5 @@
+![Python CI](https://github.com/Sourabh6826/log-stream-engine/actions/workflows/ci.yml/badge.svg)
+
 # Log Stream Engine
 
 A memory-safe Python data engineering pipeline that generates 10 million synthetic transaction logs, streams them into Snappy-compressed Parquet in constant $O(1)$ RAM, tracks Top-K transactions with a Min-Heap, and lands them in a Hive-partitioned AWS S3 Data Lake.
@@ -35,3 +37,11 @@ python src/s3_uploader.py --file data/processed/transactions_10m.parquet --bucke
 
 # 5. Run unit tests
 python -m pytest -v
+
+## Testing & CI
+```
+
+Automated unit tests (`pytest`) run on every push and pull request via **GitHub Actions** (`.github/workflows/ci.yml`):
+
+* **Data Quality & Schema Resilience:** Verifies `read_logs_stream` skips malformed rows (missing columns or invalid numeric types) without crashing and casts `user_id` (`int`) and `amount` (`float`) accurately.
+* **Batch Flushing & Edge Cases:** Uses `pytest`'s `tmp_path` fixture to test `process_stream` with a small `batch_size` (e.g., 5 rows with `batch_size=2`), confirming both full batches and leftover tail rows are flushed cleanly to Parquet.
